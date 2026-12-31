@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid #2f7fa8;outline-offset:3px}
     button.setAttribute('aria-expanded',String(opening));
     button.textContent=opening?'✕ Cerrar reproductor':'🎵 Escuchar canción';
     if(opening&&!loaded){
-      frame.src='https://www.youtube.com/watch?v=zuMbcJtkVhE&list=RDzuMbcJtkVhE&start_radio=1';
+      frame.src='https://www.youtube.com/embed/tS9e62vAT-Q?autoplay=1&rel=0';
       loaded=true;
     }
   });
