@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nuestro 2026</title>
+<meta name="claude:search" content="Una carta de fin de año interactiva, hecha como regalo. Cada foto empieza en blanco y negro y se pinta con el dedo para descubrir una frase. Al final, una pregunta sobre el 2027 con un botón No que se escapa.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* un recuerdo por pantalla: empieza en blanco y negro y se pinta con el dedo */
+:root{--bg:#f2f1ee;--fg:#1c1a21;--soft:#6d6974;--c:#e0475f;--serif:'Fraunces',Georgia,serif;--mano:'Caveat',cursive}
+body{background:var(--bg);color:var(--fg);font-family:var(--serif)}
+main{max-width:520px;margin:0 auto;padding-inline:20px;padding-block:20px 48px;text-align:center}
+.barra{display:flex;gap:4px;margin-bottom:18px}.barra i{flex:1;height:7px;border-radius:9px;background:#d5d3ce;transition:background .5s}
+h1{font:400 clamp(2.2rem,10vw,3.3rem)/1.15 var(--serif);margin:56px 0 20px;text-wrap:balance}
+h2{font:600 clamp(2.2rem,9vw,3rem)/1.15 var(--mano);color:var(--c);margin:12px 0;text-wrap:balance}
+p{font-size:1.15rem;line-height:1.65;text-wrap:pretty}
+.lienzo{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;touch-action:none;background:#ddd}
+.lienzo img,.lienzo canvas,.lienzo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gris{filter:grayscale(1) contrast(.9)}
+canvas{cursor:crosshair}
+.pista{font:600 1.7rem var(--mano);color:var(--soft)}
+.frase{font-size:1.25rem;animation:sube .8s both}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}}
+.boton{border:0;border-radius:99px;background:var(--c);color:#fff;font:600 1.15rem var(--serif);padding:15px 34px;cursor:pointer}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:1rem;cursor:pointer;padding:12px}
+button:focus-visible{outline:3px solid #2f7fa8;outline-offset:3px}
+.mosaico{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 28px}
+.mosaico img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.firma{font:600 2rem/1.3 var(--mano);color:var(--c)}
+.final{padding-block:40px 0}
+.arena{position:relative;height:340px;overflow:hidden}
+.btn{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:99px;padding:14px 30px;font:600 1.15rem var(--serif);cursor:pointer;white-space:nowrap;transition:left .22s,top .22s,font-size .3s}
+.si{background:var(--c);color:#fff;z-index:1}.no{background:#d5d3ce;color:var(--fg);z-index:2}
+.chiste{min-height:3.4em;color:var(--soft);font-style:italic}
+.cae{position:fixed;top:-40px;pointer-events:none;animation:cae linear forwards;z-index:5}
+@keyframes cae{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cae{display:none}.btn{transition:none}.frase{animation:none}}
+</style>
+<div id="root"><p style="padding:80px 0">Abriendo tu regalo…</p></div>
+
+<style>
+#music-widget{position:fixed;right:14px;bottom:14px;z-index:20;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+#music-toggle{border:0;border-radius:999px;background:#e0475f;color:#fff;padding:12px 17px;font-size:14px;font-weight:600;box-shadow:0 4px 18px #0003;cursor:pointer}
+#music-panel{display:none;position:absolute;right:0;bottom:54px;width:min(300px,calc(100vw - 28px));padding:10px;background:#fff;border-radius:15px;box-shadow:0 5px 25px #0003}
+#music-panel.open{display:block}
+#music-panel iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:9px}
+#music-caption{font-size:12px;color:#6d6974;margin:0 2px 7px}
+</style>
+<div id="music-widget">
+  <div id="music-panel" aria-label="Reproductor de música">
+    <p id="music-caption">🎶 Una canción para acompañar tus recuerdos</p>
+    <iframe id="music-frame" title="Canción de YouTube" src="about:blank"
+      allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </div>
+  <button id="music-toggle" type="button" aria-expanded="false">🎵 Escuchar canción</button>
+</div>
+<script>
+(function(){
+  const button=document.getElementById('music-toggle');
+  const panel=document.getElementById('music-panel');
+  const frame=document.getElementById('music-frame');
+  let loaded=false;
+  button.addEventListener('click',function(){
+    const opening=!panel.classList.contains('open');
+    panel.classList.toggle('open',opening);
+    button.setAttribute('aria-expanded',String(opening));
+    button.textContent=opening?'✕ Cerrar reproductor':'🎵 Escuchar canción';
+    if(opening&&!loaded){
+      frame.src='https://www.youtube.com/embed/tS9e62vAT-Q?autoplay=1&rel=0';
+      loaded=true;
+    }
+  });
+})();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const h=React.createElement,{useState,useRef,useEffect}=React;
+const R=[["9d67f2b8", 960, 1280, "#d9466f", "Un poquito de todo", "Y así, casi sin darnos cuenta, estamos llegando al final de un año que nos dejó un poquito de todo."], ["82f65394", 1100, 825, "#b98a12", "Sin avisar", "Si algo me enseñó este tiempo es que hay personas que llegan sin avisar y, sin hacer demasiado ruido, terminan despertando sentimientos que uno no sabía que tenía guardados. Vos fuiste una de esas personas."], ["1a86c83a", 960, 1280, "#7a55c0", "Mi deseo", "No sé qué tendrá preparado el nuevo año, ni qué caminos nos tocará recorrer, pero hay algo que deseo de corazón: que la vida te encuentre sonriendo, cumpliendo tus sueños y dejando atrás todo aquello que alguna vez te hizo doler."], ["52eec97f", 960, 1280, "#e2702a", "Nuevo comienzo", "Quiero que este nuevo comienzo te regale tranquilidad, motivos para ilusionarte y muchísimas razones para volver a creer en las cosas lindas."], ["87de8e84", 1100, 619, "#6b6a8f", "Colores y grises", "Y si me permitís un deseo más personal, ojalá podamos seguir compartiendo momentos, sumando recuerdos y pintando de colores esos días que a veces se presentan un poquito grises."], ["d00d465d", 1100, 825, "#2a86a8", "Sin promesas", "No quiero prometerte un año perfecto, ni escribir una historia antes de tiempo. Simplemente quiero que sepas que me alegra que nuestros caminos se hayan cruzado y que, entre tantas personas que pasan por nuestra vida, vos hayas llegado a tocarme el alma de una manera tan especial."], ["b8c965ea", 719, 1280, "#a8477f", "Bella", "Nunca te olvides de lo que valés, de la mujer increíble que sos…"], ["parque", 576, 768, "#d98a00", "Tu luz", "…y de esa luz tan tuya que merece brillar todos los días."], ["9026e7de", 853, 1280, "#c2452d", "El castillo", "Y acordate: el castillo podrá estar terminado, pero todavía quedan muchísimas historias por imaginar, sueños por cumplir y colores por descubrir."], ["847520d2", 1100, 825, "#2e8f6b", "Las ganas de soñar", "Que este nuevo año no te quite las ganas de soñar, que nunca te falten motivos para sonreír y que la felicidad te encuentre incluso en los lugares más inesperados."], ["6889fe3e", 1100, 825, "#d93b4c", "Gracias", "Gracias por haber sido parte de mi año, Bella."], ["62d2868b", 960, 1280, "#3567c4", "Por lo que viene", "Por un nuevo comienzo, por los sueños que vienen y por todo aquello bonito que todavía no conocemos."]];
+function Lienzo({r,listo,onListo}){
+  const [id,w,alto]=r,cv=useRef(),img=useRef(),prev=useRef(null),celdas=useRef(new Set());
+  function punto(e){const b=cv.current.getBoundingClientRect();return[(e.clientX-b.left)*w/b.width,(e.clientY-b.top)*alto/b.height]}
+  function pintar(e){
+    if(!prev.current||!img.current.complete)return;
+    const c=cv.current.getContext('2d'),[x,y]=punto(e),[a,b]=prev.current,rad=w*.11,n=Math.ceil(Math.hypot(x-a,y-b)/(rad/3))+1;
+    c.save();c.beginPath();
+    for(let i=0;i<=n;i++){const px=a+(x-a)*i/n,py=b+(y-b)*i/n;c.moveTo(px+rad,py);c.arc(px,py,rad,0,7);
+      if(px>=0&&py>=0&&px<w&&py<alto)celdas.current.add(Math.floor(px/w*6)+'-'+Math.floor(py/alto*8));}
+    c.clip();c.drawImage(img.current,0,0,w,alto);c.restore();prev.current=[x,y];
+    if(celdas.current.size>=22)onListo();
+  }
+  const ancho='min(100%, '+(58*w/alto).toFixed(1)+'vh)';
+  return h('div',{className:'lienzo',style:{width:ancho,aspectRatio:w+'/'+alto}},
+    h('img',{ref:img,src:id+'.jpg',className:listo?null:'gris',alt:r[4]}),
+    !listo&&h('canvas',{ref:cv,width:w,height:alto,'aria-label':'Pintá la foto',
+      onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);prev.current=punto(e);pintar(e)},
+      onPointerMove:pintar,onPointerUp:()=>prev.current=null,onPointerCancel:()=>prev.current=null}),
+    listo&&id==='parque'&&h('video',{src:'parque.mp4',autoPlay:true,muted:true,loop:true,playsInline:true}));
+}
+const CHISTES=["¿Segura? El botón opina distinto.","Uy, se te escapó.","Ese botón está de vacaciones hasta el 2028.","Probá de nuevo, pero con menos ganas.","El No salió a comprar vino blanco, Sprite y frutillas.","Te cobro alquiler por cada intento.","Las zapatillas de distintos colores votaron que sí.","Bueno… parece que el No cambió de opinión."];
+function Pregunta(){
+  const [n,setN]=useState(0),[pos,setPos]=useState({x:72,y:50}),[si,setSi]=useState(false);
+  const last=useRef(0),rendido=n>=CHISTES.length;
+  function huir(e){
+    if(rendido)return; e.preventDefault();
+    if(Date.now()-last.current<250)return; last.current=Date.now();
+    const spots=[[24,12],[76,14],[25,86],[74,84],[50,10],[50,90],[76,68],[24,30]];
+    setPos({x:spots[n%8][0],y:spots[n%8][1]});setN(n+1);
+  }
+  if(si)return h('section',{className:'final'},
+    Array.from({length:36},(_,i)=>h('span',{key:i,className:'cae','aria-hidden':true,style:{left:(i*37%100)+'%',fontSize:18+i*7%22,animationDuration:3+i%5*.6+'s',animationDelay:i%9*.25+'s'}},['❤️','✨','🍓','🥂','👟'][i%5])),
+    h('h2',null,'¡Sabía que sí! ❤️'),
+    h('p',null,'Queda oficialmente inaugurado nuestro 2027. Prometo vino blanco, Sprite y frutillas.'),
+    h('button',{className:'link',onClick:()=>{setSi(false);setN(0);setPos({x:72,y:50})}},'Volver a la pregunta'));
+  return h('section',{className:'final'},
+    h('h2',null,'¿Querés seguir en el 2027?'),
+    h('p',{className:'chiste','aria-live':'polite'},n?CHISTES[n-1]:'Pensalo bien… o no tanto.'),
+    h('div',{className:'arena'},
+      h('button',{className:'btn si',style:{left:'30%',top:'50%',fontSize:(1.15+n*.09)+'rem'},onClick:()=>setSi(true)},'Sí'),
+      h('button',{className:'btn '+(rendido?'si':'no'),style:{left:pos.x+'%',top:pos.y+'%'},
+        onPointerEnter:huir,onPointerDown:huir,onClick:e=>rendido?setSi(true):huir(e)},rendido?'Sí':'No')));
+}
+function App(){
+  const [i,setI]=useState(-2),[listo,setListo]=useState(false);
+  useEffect(()=>{window.scrollTo(0,0)},[i]);
+  const sigue=()=>{setListo(false);setI(i+1)};
+  const color=i<0?'#1c1a21':i<R.length?R[i][3]:'#d93b4c';
+  const barra=h('div',{className:'barra','aria-hidden':true},R.map((r,k)=>h('i',{key:k,style:k<i||(k===i&&listo)?{background:r[3]}:null})));
+  let cuerpo;
+  if(i===-2)cuerpo=[h('h2',{key:'t'},'Manual de usuaria'),
+    h('p',{key:'p'},'Leelo antes de usar. O no, pero después no reclames.'),
+    h('ol',{key:'o',style:{textAlign:'left',lineHeight:1.6,fontSize:'1.1rem',display:'grid',gap:12,paddingLeft:24}},
+      ['Tocá «Entendido» y después «Empezar». Hasta acá venís bárbara.','Pintá cada foto con el dedo. No hace falta ser artista: acá nadie se sale de la raya.','¿Te dio fiaca? Está «Pintar todo». Se permite, pero te vamos a juzgar un poquito.','Leé la frase. Está permitido sonreír, suspirar y hacerte la que no te emocionaste.','Tocá «Siguiente recuerdo» para avanzar. No hay botón para volver, así que leé con cariño.','Al final hay una pregunta. El botón «No» tiene problemas de actitud: no lo tomes personal.'].map((t,k)=>h('li',{key:k},t))),
+    h('p',{key:'a',className:'pista'},'Contraindicaciones: puede causar cachetes colorados y ganas de escribirle al nene cheto.'),
+    h('button',{key:'b',className:'boton',onClick:sigue},'Entendido')];
+  else if(i<0)cuerpo=[h('h2',{key:'n'},'Bella ❤️'),h('h1',{key:'t'},'Un nuevo año, nuevas páginas…'),
+    h('p',{key:'p'},'Nuestros recuerdos están en blanco y negro, para que les pongas color vos.'),
+    h('p',{key:'q',className:'pista'},'Pintá cada foto con el dedo.'),
+    h('button',{key:'b',className:'boton',onClick:sigue},'Empezar')];
+  else if(i<R.length){const r=R[i];cuerpo=[h('h2',{key:'t'},r[4]),
+    h(Lienzo,{key:'l'+i,r,listo,onListo:()=>setListo(true)}),
+    listo?h('div',{key:'f'},h('p',{className:'frase','aria-live':'polite'},r[5]),h('button',{className:'boton',onClick:sigue},i===R.length-1?'Una última cosa':'Siguiente recuerdo'))
+      :h('div',{key:'n'},h('p',{className:'pista'},'Pasá el dedo por la foto'),h('button',{className:'link',onClick:()=>setListo(true)},'Pintar todo'))]}
+  else cuerpo=[h('h2',{key:'t'},'Mirá todo lo que pintaste'),
+    h('div',{key:'m',className:'mosaico'},R.map(r=>h('img',{key:r[0],src:r[0]+'.jpg',alt:r[4]}))),
+    h('p',{key:'3',className:'firma'},'Con todo mi cariño, el nene cheto. ❤️'),
+    h(Pregunta,{key:'q'})];
+  return h('main',{style:{'--c':color}},barra,cuerpo);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+
+</body></html>
